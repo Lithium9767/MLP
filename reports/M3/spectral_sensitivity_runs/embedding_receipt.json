@@ -1,0 +1,19 @@
+{
+  "code_commit": "7ac40f4ce3a2ef9768f2e9e9ddd3060070909a77",
+  "freeze_sha256": "1652263211742a6a2bda67310549d1d1fe56003dc5cc8899cd800f3fb7368251",
+  "manifest_sha256": "8c76e668dd5c1b51b1e2a8a4d515273d2ee3e70123411d725f284e94b68fb071",
+  "counts": {
+    "sensitivity_partial": 13,
+    "sensitivity_partial_and_type_conflict": 13,
+    "sensitivity_type_conflict": 78
+  },
+  "software": {
+    "numpy": "2.3.5",
+    "torch": "2.12.0",
+    "transformers": "5.9.0",
+    "safetensors": "0.7.0"
+  },
+  "sequences": 104,
+  "max_repeat_difference": 0.0,
+  "ESM_weights_updated": false
+}

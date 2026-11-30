@@ -1,0 +1,28 @@
+{
+  "code_commit": "0cf8891eeeb83863324aecfb275042b1964a49dc",
+  "widths": [
+    8,
+    10,
+    12,
+    15
+  ],
+  "same_raster_start_comparison": true,
+  "width10_archive_verified": true,
+  "fit_failures": {
+    "8:full": "Root cluster 0 has 17 training windows; requires 21",
+    "8:9101": "Root cluster 0 has 16 training windows; requires 21",
+    "8:9102": "Root cluster 0 has 17 training windows; requires 21",
+    "8:9103": "Root cluster 0 has 15 training windows; requires 21",
+    "8:9108": "Root cluster 0 has 17 training windows; requires 21"
+  },
+  "sensitivity_manifest_sha256": "8c76e668dd5c1b51b1e2a8a4d515273d2ee3e70123411d725f284e94b68fb071",
+  "validation_policy_sha256": "1652263211742a6a2bda67310549d1d1fe56003dc5cc8899cd800f3fb7368251",
+  "comparison_config_sha256": "eb2c206fa58363a78b2d9add49e9dca44bc8a5875a45ab3009de5017b720effa",
+  "input_lock_sha256": "024e83ab59c407adda9a5858b498fda2024ff723d9dfa89d6aa522100e75eca8",
+  "output_sha256": {
+    "sensitivity_cohorts.csv": "60a06f5a971d0fa1f46e77cadd4c251522a33f45b3353cc4d98d1c2bce64e02c",
+    "sensitivity_coverage.csv": "da0547962380666c89f6182513a49317494d5169940bbbd2c419aebd619cadae",
+    "width_pairwise.csv": "7a06412b548a8d7158a8f35b5d25283b40c6a38346a1262f0f3e4537b495c631",
+    "widths.csv": "c2d88179a0f2358c356bd4efdf37f059c114049310f2cfa197fc0313ff1de19c"
+  }
+}

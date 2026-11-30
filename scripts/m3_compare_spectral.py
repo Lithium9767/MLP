@@ -42,28 +42,40 @@ def fit_hierarchy_node(train, config, node):
         raise UnusableSpectralPartition(f'{node}: {error}') from error
 
 
-def hierarchical_partition(train, evaluation, *, pca_components=20, diagnostics=None):
+def fit_hierarchy(train, *, pca_components=20, diagnostics=None):
     root = fit_hierarchy_node(train, SpectralConfig(n_clusters=3, pca_components=pca_components), 'root')
     if diagnostics is not None:
         diagnostics.append({'node': 'root', **root.diagnostics})
-    branches = root.predict(evaluation)['cluster']
     train_labels = np.empty(len(train), dtype=int)
-    eval_labels = np.empty(len(evaluation), dtype=int)
+    children = []
     child_config = SpectralConfig(n_clusters=2, pca_components=pca_components)
     minimum = max(child_config.pca_components + 1, child_config.graph_neighbors,
                   child_config.transfer_neighbors, child_config.n_clusters + 1)
     for label in range(3):
         group = root.labels == label
-        target = branches == label
         count = np.count_nonzero(group)
         if count < minimum:
             raise UnusableSpectralPartition(f'Root cluster {label} has {count} training windows; requires {minimum}')
         child = fit_hierarchy_node(train[group], child_config, f'child{label} ({count} windows)')
+        children.append(child)
         if diagnostics is not None:
             diagnostics.append({'node': f'child{label}', **child.diagnostics})
         train_labels[group] = 2 * label + child.labels
-        eval_labels[target] = 2 * label + child.predict(evaluation[target])['cluster']
-    return train_labels, eval_labels
+    return root, children, train_labels
+
+
+def predict_hierarchy(root, children, evaluation):
+    branches = root.predict(evaluation)['cluster']
+    labels = np.empty(len(evaluation), dtype=int)
+    for parent, child in enumerate(children):
+        target = branches == parent
+        labels[target] = 2 * parent + child.predict(evaluation[target])['cluster']
+    return labels
+
+
+def hierarchical_partition(train, evaluation, *, pca_components=20, diagnostics=None):
+    root, children, train_labels = fit_hierarchy(train, pca_components=pca_components, diagnostics=diagnostics)
+    return train_labels, predict_hierarchy(root, children, evaluation)
 
 
 def archive_numbering(pair, reference):

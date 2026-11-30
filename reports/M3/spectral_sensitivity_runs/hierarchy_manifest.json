@@ -1,0 +1,27 @@
+{
+  "status": "technical_candidate_pending_project_approval",
+  "feature_schema": "esm2_t12_35M@6fbf070e65b0b7291e7bbcd451118c216cff79d8:last_layer:full_protein_context:mean10_step5:subtract_actual_PF00741.24_match1-39_mean:accepted7R1C_mapping_ge8:v1",
+  "model_sha256": {
+    "root.npz": "e60aeb14e600ce94924ea34a176be132ad4a4b1a814581c75c89f7b97756dd04",
+    "child0.npz": "7046d9a0e447742eaee2444fdb76b4a8e6bf90bf9957ec5ee739671961206ef3",
+    "child1.npz": "b14e69146ae026a5e2950f2335f3eb4eae2755cc372d4f679c38835b83644c1c",
+    "child2.npz": "e379fd67e9e77083f460cca8569573bbd98668c39e02a25da38241217cdd5af5"
+  },
+  "archived_label_by_raw_label": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "discovery_features_sha256": "eae1e3f2ffe4981b83fdcf369e5d19a81b62ea7afb22e5be752f60f893b38595",
+  "discovery_windows_sha256": "c68270227a37b129783967a26d84f7a0d1229d34771e1ef498f53e1d7dd192f9",
+  "validation_features_sha256": "423dab2464e77b543a1b53b447844b0bfc524763d836ff60f613f73e73801f83",
+  "validation_windows_sha256": "198b8421659c9c3fdb32b8ed33130fcae284902c226fffccc111b2e8c6e15865",
+  "discovery_assignments_sha256": "683645e424985a122b7e590e0490505efd18141e2ec9cc14c3583b7dd4457b5d",
+  "validation_assignments_sha256": "79cc9353d081b5e5a5db3302b4be0d6e5618a61e55d66d45e9a135410453f21d",
+  "export_script_sha256": "e96df80a78ec4b4ffadb7e95508a2af64bf00c5c956b8e727c707c7a92e3f994",
+  "fitting_script_sha256": "110e5215646632e1fbaa75f10c210c379ee7e7d6a1da6352da058ccafbaf91a5",
+  "validation_scope": "Previous reserved cohort; verified export reproduces archived labels"
+}
