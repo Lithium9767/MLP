@@ -17,7 +17,9 @@ sys.path.insert(0, str(ROOT))
 from features.spectral_windows import CANONICAL, load_primary_records
 from models.spectral_validation import _balanced_weights
 from scripts import m3_spectral as spectral
-from scripts.m3_compare_spectral import absolute_position_errors, archive_numbering, hierarchical_partition
+from scripts.m3_compare_spectral import (
+    InsufficientBranchSamples, absolute_position_errors, archive_numbering, hierarchical_partition,
+)
 from scripts.m3_spectral_alpha1 import checked_csv
 
 
@@ -128,13 +130,18 @@ def validation_strata(records, anchors, rows):
     return populations, windows
 
 
-def fit_representations(training, validation, keep, diagnostics):
+def fit_representations(training, validation, keep, diagnostics, failures=None):
     partitions = {}
     for method, components in COMPONENTS.items():
         nodes = []
-        partitions[method] = hierarchical_partition(training[method][keep], validation[method],
-                                                     pca_components=components, diagnostics=nodes)
         diagnostics[method] = nodes
+        try:
+            partitions[method] = hierarchical_partition(training[method][keep], validation[method],
+                                                         pca_components=components, diagnostics=nodes)
+        except InsufficientBranchSamples as error:
+            if failures is None:
+                raise
+            failures[method] = str(error)
     return partitions
 
 
@@ -160,19 +167,23 @@ def main(args):
     print('Full-data fits complete. Centered assignments verified against both archived vectors.', flush=True)
     groups = np.array([row['homology_cluster'] for row in discovery])
     unique = np.unique(groups)
-    refits = {}
+    refits, failures = {}, {}
     for seed in comparison['seeds']:
         subset = np.random.default_rng(seed).choice(unique, comparison['training_groups'], replace=False)
         diagnostics[str(seed)] = {}
-        refits[seed] = fit_representations(training, validation, np.isin(groups, subset), diagnostics[str(seed)])
-        print(f'Completed group refit {seed}', flush=True)
+        failures[seed] = {}
+        refits[seed] = fit_representations(training, validation, np.isin(groups, subset),
+                                           diagnostics[str(seed)], failures[seed])
+        print(f'Completed group refit {seed}; failed arms: {failures[seed]}', flush=True)
 
     pairs = [
         dict(seed_a=first, seed_b=second, **{
             method: adjusted_rand_score(refits[first][method][1], refits[second][method][1])
+            if method in refits[first] and method in refits[second] else None
             for method in COMPONENTS})
         for first, second in combinations(refits, 2)
     ]
+    common_pairs = [row for row in pairs if all(row[method] is not None for method in COMPONENTS)]
     population, strata = validation_strata(validation_records, anchors, evaluation)
     all_indices = np.arange(len(evaluation))
     order_rows, strata_rows = [], []
@@ -180,15 +191,21 @@ def main(args):
         discovery_sequences=len(discovery_records), discovery_windows=len(discovery),
         discovery_groups=len(unique), validation_sequences=len(validation_records),
         validation_windows=len(evaluation), validation_groups=len({r['homology_cluster'] for r in evaluation}),
-        refits=len(refits), pair_comparisons=len(pairs), composition_unique_discovery=len(np.unique(training['composition'], axis=0)),
+        refits=len(refits), pair_comparisons=len(pairs), common_pair_comparisons=len(common_pairs),
+        failed_refits={seed: error for seed, error in failures.items() if error},
+        composition_unique_discovery=len(np.unique(training['composition'], axis=0)),
         centered_archive_verified=True, methods={},
         software=dict(python=platform.python_version(), numpy=np.__version__,
                       scipy=scipy.__version__, scikit_learn=sklearn.__version__))
     for method, (trained, predicted) in full.items():
         errors = absolute_position_errors(discovery, evaluation, trained, predicted)
-        scores = [row[method] for row in pairs]
+        scores = [row[method] for row in pairs if row[method] is not None]
+        common_scores = [row[method] for row in common_pairs]
         summary['methods'][method] = dict(
-            median_ari=float(np.median(scores)), min_ari=min(scores), max_ari=max(scores),
+            successful_refits=sum(method in run for run in refits.values()),
+            median_ari=float(np.median(scores)) if scores else None,
+            min_ari=min(scores, default=None), max_ari=max(scores, default=None),
+            common_median_ari=float(np.median(common_scores)) if common_scores else None,
             midpoint_mae=float(_balanced_weights(evaluation, all_indices) @ errors),
             pca_components=COMPONENTS[method])
         for (factor, name), sids in sorted(population.items()):
@@ -206,12 +223,18 @@ def main(args):
     for seed in ORDER_SEEDS:
         order = np.random.default_rng(seed).permutation(len(discovery))
         nodes = []
-        trained, predicted = hierarchical_partition(training[method][order], validation[method],
-                                                      pca_components=COMPONENTS[method], diagnostics=nodes)
         diagnostics[f'composition_order_{seed}'] = nodes
-        errors = absolute_position_errors([discovery[i] for i in order], evaluation, trained, predicted)
-        order_rows.append(dict(seed=seed, ari_against_original=adjusted_rand_score(full[method][1], predicted),
-                               midpoint_mae=float(_balanced_weights(evaluation, all_indices) @ errors)))
+        order_row = dict(seed=seed, ari_against_original=None, midpoint_mae=None, failure=None)
+        try:
+            trained, predicted = hierarchical_partition(training[method][order], validation[method],
+                                                          pca_components=COMPONENTS[method], diagnostics=nodes)
+        except InsufficientBranchSamples as error:
+            order_row['failure'] = str(error)
+        else:
+            errors = absolute_position_errors([discovery[i] for i in order], evaluation, trained, predicted)
+            order_row.update(ari_against_original=adjusted_rand_score(full[method][1], predicted),
+                             midpoint_mae=float(_balanced_weights(evaluation, all_indices) @ errors))
+        order_rows.append(order_row)
         print(f'Completed composition row-order check {seed}', flush=True)
 
     spectral.write_csv(args.output / 'paired_refits.csv', pairs)

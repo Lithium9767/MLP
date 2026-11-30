@@ -16,6 +16,10 @@ from models.spectral_validation import _balanced_weights
 from scripts import m3_spectral as io
 
 
+class InsufficientBranchSamples(ValueError):
+    """A root cluster is too small for the fixed child model."""
+
+
 def partitions(train, evaluation):
     results = {}
     for k in (6, 12):
@@ -32,10 +36,16 @@ def hierarchical_partition(train, evaluation, *, pca_components=20, diagnostics=
     branches = root.predict(evaluation)['cluster']
     train_labels = np.empty(len(train), dtype=int)
     eval_labels = np.empty(len(evaluation), dtype=int)
+    child_config = SpectralConfig(n_clusters=2, pca_components=pca_components)
+    minimum = max(child_config.pca_components + 1, child_config.graph_neighbors,
+                  child_config.transfer_neighbors, child_config.n_clusters + 1)
     for label in range(3):
         group = root.labels == label
         target = branches == label
-        child = fit_spectral(train[group], SpectralConfig(n_clusters=2, pca_components=pca_components))
+        count = np.count_nonzero(group)
+        if count < minimum:
+            raise InsufficientBranchSamples(f'Root cluster {label} has {count} training windows; requires {minimum}')
+        child = fit_spectral(train[group], child_config)
         if diagnostics is not None:
             diagnostics.append({'node': f'child{label}', **child.diagnostics})
         train_labels[group] = 2 * label + child.labels
