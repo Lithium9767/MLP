@@ -6,6 +6,7 @@ from itertools import combinations
 from pathlib import Path
 
 import numpy as np
+from scipy.sparse.linalg import ArpackNoConvergence
 from sklearn.metrics import adjusted_rand_score
 from threadpoolctl import threadpool_limits
 
@@ -16,8 +17,8 @@ from models.spectral_validation import _balanced_weights
 from scripts import m3_spectral as io
 
 
-class InsufficientBranchSamples(ValueError):
-    """A root cluster is too small for the fixed child model."""
+class UnusableSpectralPartition(ValueError):
+    """The fixed spectral hierarchy could not be fit to this training subset."""
 
 
 def partitions(train, evaluation):
@@ -29,8 +30,20 @@ def partitions(train, evaluation):
     return results
 
 
+def fit_hierarchy_node(train, config, node):
+    try:
+        return fit_spectral(train, config)
+    except ArpackNoConvergence as error:
+        raise UnusableSpectralPartition(f'{node}: spectral eigensolver did not converge') from error
+    except ValueError as error:
+        if str(error) not in {'training features must have nonzero variance',
+                              'labels must contain exactly the configured cluster IDs'}:
+            raise
+        raise UnusableSpectralPartition(f'{node}: {error}') from error
+
+
 def hierarchical_partition(train, evaluation, *, pca_components=20, diagnostics=None):
-    root = fit_spectral(train, SpectralConfig(n_clusters=3, pca_components=pca_components))
+    root = fit_hierarchy_node(train, SpectralConfig(n_clusters=3, pca_components=pca_components), 'root')
     if diagnostics is not None:
         diagnostics.append({'node': 'root', **root.diagnostics})
     branches = root.predict(evaluation)['cluster']
@@ -44,8 +57,8 @@ def hierarchical_partition(train, evaluation, *, pca_components=20, diagnostics=
         target = branches == label
         count = np.count_nonzero(group)
         if count < minimum:
-            raise InsufficientBranchSamples(f'Root cluster {label} has {count} training windows; requires {minimum}')
-        child = fit_spectral(train[group], child_config)
+            raise UnusableSpectralPartition(f'Root cluster {label} has {count} training windows; requires {minimum}')
+        child = fit_hierarchy_node(train[group], child_config, f'child{label} ({count} windows)')
         if diagnostics is not None:
             diagnostics.append({'node': f'child{label}', **child.diagnostics})
         train_labels[group] = 2 * label + child.labels

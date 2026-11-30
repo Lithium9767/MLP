@@ -18,7 +18,7 @@ from features.spectral_windows import CANONICAL, load_primary_records
 from models.spectral_validation import _balanced_weights
 from scripts import m3_spectral as spectral
 from scripts.m3_compare_spectral import (
-    InsufficientBranchSamples, absolute_position_errors, archive_numbering, hierarchical_partition,
+    UnusableSpectralPartition, absolute_position_errors, archive_numbering, hierarchical_partition,
 )
 from scripts.m3_spectral_alpha1 import checked_csv
 
@@ -138,7 +138,7 @@ def fit_representations(training, validation, keep, diagnostics, failures=None):
         try:
             partitions[method] = hierarchical_partition(training[method][keep], validation[method],
                                                          pca_components=components, diagnostics=nodes)
-        except InsufficientBranchSamples as error:
+        except UnusableSpectralPartition as error:
             if failures is None:
                 raise
             failures[method] = str(error)
@@ -164,6 +164,10 @@ def main(args):
     diagnostics = {'full': {}}
     full = fit_representations(training, validation, slice(None), diagnostics['full'])
     full['esm_centered'] = archive_numbering(full['esm_centered'], comparison['archived']['hierarchical6'])
+    saved_labels = {f'full_{name}_{split}': labels
+                    for name, pair in full.items()
+                    for split, labels in zip(('discovery', 'validation'), pair)}
+    np.savez_compressed(args.output / 'full_labels.npz', **saved_labels)
     print('Full-data fits complete. Centered assignments verified against both archived vectors.', flush=True)
     groups = np.array([row['homology_cluster'] for row in discovery])
     unique = np.unique(groups)
@@ -174,6 +178,9 @@ def main(args):
         failures[seed] = {}
         refits[seed] = fit_representations(training, validation, np.isin(groups, subset),
                                            diagnostics[str(seed)], failures[seed])
+        labels = {method: partition[1] for method, partition in refits[seed].items()}
+        np.savez_compressed(args.output / f'validation_labels_{seed}.npz', **labels)
+        spectral.write_json(args.output / 'refit_failures.json', failures)
         print(f'Completed group refit {seed}; failed arms: {failures[seed]}', flush=True)
 
     pairs = [
@@ -228,7 +235,7 @@ def main(args):
         try:
             trained, predicted = hierarchical_partition(training[method][order], validation[method],
                                                           pca_components=COMPONENTS[method], diagnostics=nodes)
-        except InsufficientBranchSamples as error:
+        except UnusableSpectralPartition as error:
             order_row['failure'] = str(error)
         else:
             errors = absolute_position_errors([discovery[i] for i in order], evaluation, trained, predicted)
