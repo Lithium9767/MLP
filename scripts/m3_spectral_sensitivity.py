@@ -178,10 +178,23 @@ def main(args):
     subsets = {seed: np.random.default_rng(seed).choice(groups, comparison['training_groups'], replace=False)
                for seed in comparison['seeds']}
     summaries, pairs, failures = [], [], {}
-    for width, ((train_rows, train_x, train_total), (rows, x, eval_total)) in windows.items():
+    # Run the archived baseline first. A failed alternative still has measured
+    # coverage and can still be evaluated for subsample fit availability.
+    for width in (10, *(w for w in WIDTHS if w != 10)):
+        (train_rows, train_x, train_total), (rows, x, eval_total) = windows[width]
         combined = np.concatenate([x, special_x]) if width == 10 else x
-        train_labels, combined_labels = hierarchical_partition(train_x, combined)
-        labels = combined_labels[:len(rows)]
+        errors = None
+        try:
+            train_labels, combined_labels = hierarchical_partition(train_x, combined)
+        except UnusableSpectralPartition as error:
+            if width == 10:
+                raise
+            failures[f'{width}:full'] = str(error)
+            print(f'WIDTH {width} full fit failed: {error}', flush=True)
+        else:
+            labels = combined_labels[:len(rows)]
+            errors = absolute_position_errors(train_rows, rows, train_labels, labels)
+            print(f'WIDTH {width} full fit complete', flush=True)
         if width == 10:
             train_labels, labels = archive_numbering((train_labels, labels), comparison['archived']['hierarchical6'])
             region_map = {int(before): int(after) for before, after in zip(combined_labels[:len(rows)], labels)}
@@ -202,11 +215,10 @@ def main(args):
                 {'internal_id': row['internal_id'], 'analysis_cohort': row['analysis_cohort'],
                  'hmm_anchors': coverage[row['internal_id']], 'eligible_windows': accepted_counts[row['internal_id']]}
                 for row in sensitivity])
-        errors = absolute_position_errors(train_rows, rows, train_labels, labels)
+            errors = errors[:len(rows)]
         common = np.array([i for i, row in enumerate(rows) if window_key(row)[:2] in shared_starts], dtype=int)
         train_groups = np.array([row['homology_cluster'] for row in train_rows])
         fitted = {}
-        print(f'WIDTH {width} full fit complete', flush=True)
         for seed, subset in subsets.items():
             retained = np.isin(train_groups, subset)
             try:
@@ -225,12 +237,13 @@ def main(args):
             validation_sequences=len({row['internal_id'] for row in rows}),
             validation_groups=len({row['homology_cluster'] for row in rows}),
             common_start_windows=len(common), successful_refits=len(fitted),
-            midpoint_mae=weighted_error(rows, errors, np.arange(len(rows))),
-            common_start_mae=weighted_error(rows, errors, common),
+            full_fit_succeeded=errors is not None,
+            midpoint_mae=weighted_error(rows, errors, np.arange(len(rows))) if errors is not None else None,
+            common_start_mae=weighted_error(rows, errors, common) if errors is not None else None,
             median_ari=float(np.median([row['ari'] for row in scores])) if scores else None,
             common_start_median_ari=float(np.median([row['common_start_ari'] for row in scores])) if scores else None))
         # Write progress after each width, retaining completed arms on failure.
-        spectral.write_csv(args.output / 'widths.csv', summaries)
+        spectral.write_csv(args.output / 'widths.csv', sorted(summaries, key=lambda row: row['width']))
         spectral.write_csv(args.output / 'width_pairwise.csv', pairs)
     spectral.write_json(args.output / 'receipt.json', {
         'code_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
