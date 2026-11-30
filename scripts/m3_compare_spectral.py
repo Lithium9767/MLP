@@ -21,18 +21,26 @@ def partitions(train, evaluation):
     for k in (6, 12):
         model = fit_spectral(train, SpectralConfig(n_clusters=k))
         results[f'flat{k}'] = model.labels, model.predict(evaluation)['cluster']
-    root = fit_spectral(train, SpectralConfig(n_clusters=3))
+    results['hierarchical6'] = hierarchical_partition(train, evaluation)
+    return results
+
+
+def hierarchical_partition(train, evaluation, *, pca_components=20, diagnostics=None):
+    root = fit_spectral(train, SpectralConfig(n_clusters=3, pca_components=pca_components))
+    if diagnostics is not None:
+        diagnostics.append({'node': 'root', **root.diagnostics})
     branches = root.predict(evaluation)['cluster']
     train_labels = np.empty(len(train), dtype=int)
     eval_labels = np.empty(len(evaluation), dtype=int)
     for label in range(3):
         group = root.labels == label
         target = branches == label
-        child = fit_spectral(train[group], SpectralConfig(n_clusters=2))
+        child = fit_spectral(train[group], SpectralConfig(n_clusters=2, pca_components=pca_components))
+        if diagnostics is not None:
+            diagnostics.append({'node': f'child{label}', **child.diagnostics})
         train_labels[group] = 2 * label + child.labels
         eval_labels[target] = 2 * label + child.predict(evaluation[target])['cluster']
-    results['hierarchical6'] = train_labels, eval_labels
-    return results
+    return train_labels, eval_labels
 
 
 def archive_numbering(pair, reference):
@@ -54,7 +62,7 @@ def midpoints(rows):
     return np.array([np.median([int(n) for n in r['reference_positions'].split(';')]) for r in rows])
 
 
-def position_error(train_rows, eval_rows, trained, predicted):
+def absolute_position_errors(train_rows, eval_rows, trained, predicted):
     """Use only the cluster ID to predict a mapped midpoint. Fit medians on discovery."""
     train_position = midpoints(train_rows)
     eval_position = midpoints(eval_rows)
@@ -65,8 +73,12 @@ def position_error(train_rows, eval_rows, trained, predicted):
         cumulative = _balanced_weights(train_rows, idx).cumsum()
         median = train_position[idx[np.searchsorted(cumulative, .5)]]
         estimate[predicted == cluster] = median
+    return np.abs(estimate - eval_position)
+
+
+def position_error(train_rows, eval_rows, trained, predicted):
     weights = _balanced_weights(eval_rows, np.arange(len(eval_rows)))
-    return float(weights @ np.abs(estimate - eval_position))
+    return float(weights @ absolute_position_errors(train_rows, eval_rows, trained, predicted))
 
 
 def main(args):
