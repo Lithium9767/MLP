@@ -1,5 +1,7 @@
 # C 组坐标复核记录｜E 的 11 月 30 日交接
 
+收到 E 技术修订结果后，已完成 [成品表坐标复核](c_e_revised_coordinate_review_20261201.md)。本页留作初版交接检查记录。
+
 2026 年 12 月 1 日。复核基准为 PR #28 草稿 `b3e6588a0e7a760b890903f5364c5fae289850cf` 的 10 aa 分层六簇。使用 7R1C 作者链 N 和 1 起始的闭区间。A 的正式冻结待登记。[A 的技术评审清单](https://github.com/Lithium9767/MLP/issues/6#issuecomment-7298946725) · [C 版本索引](c_rq2_20261130/version_index.md)
 
 ## 复核结论

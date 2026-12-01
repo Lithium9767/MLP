@@ -2,6 +2,8 @@
 
 结果日期为 2026 年 11 月 30 日，GitHub 复核日期为 12 月 1 日。报告、图和数值表沿用 11 月 30 日的分析。当前评审基准是 D 的草稿提交 `b3e6588a0e7a760b890903f5364c5fae289850cf`，对应 10 aa、步长 5、分层六簇。A 的候选与评价规则正式冻结待登记。[RQ2 最终说明](../c_rq2_evidence_final_20261130.md) · [12 月 1 日坐标复核](../c_e_coordinate_review_20261201.md) · [A 的评审清单](https://github.com/Lithium9767/MLP/issues/6#issuecomment-7298946725)
 
+E 技术修订包的两张成品表已完成 C 坐标和引用核对。[修订结果复核](../c_e_revised_coordinate_review_20261201.md)
+
 ## 坐标与队列
 
 | 项目 | 版本或定义 |
