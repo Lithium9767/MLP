@@ -13,3 +13,12 @@
 | 复现审阅与提交回执 | A 的 12 月 1 日技术复跑记录和课程网盘 `final` 上传回执 |
 
 手册记载当前课程包的 `support/` 保存 14 份讨论纪要。引用实验支撑材料时以手册所列包内实际路径为准，原图和全量评分还可由对应交付人提供。网盘回执需向 A 核验。[课程要求与时间安排](../docs/plans/2026-11-29-final-presentation-plan.md)
+
+## 冻结数据和交付文件哈希
+
+| 文件 | SHA-256 |
+| --- | --- |
+| [split_manifest.csv](../data/splits/gvpa_v1/split_manifest.csv) | `0a6bd3b44d284a407e1cc9d5be758f0f9439c28395deb6d62d2c787f95341e9c` |
+| MLP_D_for_A_20261201_v3.zip | `91445e5f25c7d7f36f8da86d564f52535784d55812c704b0b8c4c578b3dbab8b` |
+| MLP_E_技术修订交接_20261130.zip | `90710c658a6c9bcd98935e1aaf4d349276644df5116760f6fa897ea150d73c48` |
+| [report.pptx](../reports/final/report.pptx) | `d0f5bf40234deedf7b09ad662b1715626da6ba1bc5f4f6795bb2267d810d40f0` |

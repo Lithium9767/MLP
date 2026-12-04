@@ -1,67 +1,68 @@
-# GvpA 候选结构区域识别与多源证据复核
+# GvpA 潜在功能区域识别与多源证据整合
 
-天津大学机器学习综合实践 · G24 · GV01-03
+天津大学《机器学习综合实践》课程项目 · **G24** · **GV01-03**
 
-天然 GvpA 序列缺少可区分功能的可靠标签。本项目以局部窗口的分组、7R1C 结构定位和匹配对照下的模型扰动为三项研究任务。M2 的冻结数据已由 A 验收，最终答辩材料采用 2026 年 12 月 1 日的回顾性冻结口径。[M2 验收 #15](https://github.com/Lithium9767/MLP/issues/15) · [成员与分工](members.md) · [课程交付安排](docs/plans/2026-11-29-final-presentation-plan.md)
+> 项目交付：[最终报告 PDF](reports/final/report.pdf) · [答辩演示文稿 PPT](reports/final/report.pptx) · [成员与分工](members.md) · [课程包与校验索引](support/course_delivery.md)
 
-## 主要结果
+## 1. 项目简介与核心结论
 
-| 研究问题 | 冻结结果 | 证据入口 |
-| --- | --- | --- |
-| RQ1 区域分组与定位 | 10 aa 分层六簇在 5,276 个已评估保留窗口上的重拟合 ARI 中位数为 0.800，定位 MAE 为 2.477 个残基。全局六簇为 0.723 / 2.489，全局十二簇为 0.754 / 2.869。 | [配对比较](reports/M3/spectral_hierarchy_runs/paired/summary.json) · [重拟合与参数](reports/M3/spectral_handoff.md) |
-| RQ2 结构与保守性 | 六簇可定位为候选结构区。β1 至转折的 29–38 位，两种比对的平均保守性均为 0.870。α2 后段使用核心外 MAFFT 补充。 | [六区域结果](reports/M3/c_rq2_evidence_final_20261130.md) · [版本索引](reports/M3/c_rq2_20261130/version_index.md) |
-| RQ3 模型扰动 | α1 核心在发现与保留队列的效应分别为 −0.04867 与 −0.04382，窗口变体均为 6/6。α1–β1 交界两个队列均为 2/6，证据弱。 | [四项主检验](support/E/formal_baseline.csv) · [区域证据](support/E/E_region_evidence.csv) · [最终报告 §4](reports/final/report_source.md) |
+天然 GvpA 气囊蛋白序列缺少可靠的功能正负标签。本项目构建了「**同源防泄漏划分 → 局部窗口无监督模式发现 → 结构与进化保守性映射 → 匹配对照残基扰动检验**」的完整分析管线，围绕三项研究问题（RQ1–RQ3）得出以下冻结结论：
 
-发现集主队列 1,202 条，保留集主队列 519 条，跨两侧同源组交集为零。保留主队列已参与模型对照，另有 104 条特殊保留序列用于敏感性。新同源组的独立确认继续跟踪。六区指具有不同参考位置的候选结构区域，模型位移指标适用于冻结的表示模型和匹配对照。[保留队列使用记录 #27](https://github.com/Lithium9767/MLP/issues/27)
+| 研究问题 | 方法与实验设定 | 核心量化结论 | 详细结果 |
+| --- | --- | --- | --- |
+| **RQ1：区域稳定性与定位** | 冻结 ESM-2（480 维）核心居中 + 10 aa 窗口（步长 5）+ 两层谱聚类（3×2），在 5,276 个保留窗口上对比三种方案 | **分层六簇**的重拟合 ARI 中位数为 **0.800**，定位 MAE 为 **2.477** 残基。全局六簇为 0.723 / 2.489，全局十二簇为 0.754 / 2.869。表征消融中，组成基线、原始 ESM-2 和核心居中表征的定位 MAE 分别为 12.024、4.692 和 2.477。 | [三方案配对结果](reports/M3/spectral_hierarchy_runs/paired/summary.json) |
+| **RQ2：结构与进化保守性** | 将 17,451 个窗口（174,510 条残基记录）连到原序列、PF00741 HMM 与 PDB 7R1C 作者链 N，结合 MAFFT 保守性和 17 条文献与结构来源记录核对 | 六簇在发现集分别对应 α1 主体（12–20）、α1–β1 交界（18–27）、β1 至转折（29–38，HMM/MAFFT 保守性均为 0.870）、β2 后段（41–50）、α2 前段（48–57）及 α2 后段（53–62）。 | [六区域证据报告](reports/M3/c_rq2_evidence_final_20261130.md) |
+| **RQ3：模型扰动响应** | 冻结表示残基扰动 + 同序列相近位置层无放回匹配对照 + BH 多重校正 + 同源组整块重抽样（95% CI） | **α1 主体（簇 3）**在发现集（−0.04867）与保留集（−0.04382）均呈稳定负效应（窗口变体 6/6，q = 0.00133）。**α1–β1 交界（簇 2）**两队列均仅 2/6 通过，判为弱证据。 | [四项主检验表](support/E/formal_baseline.csv) · [报告源码](reports/final/report_source.md) |
 
-## 目录
+**数据规模与防泄漏划分**。2,078 条候选序列中 2,076 条通过质控（478 个 MMseqs2 同源组，序列一致性与覆盖阈值均为 0.8）。主分析发现集 1,202 条 / 275 组，保留集 519 条 / 118 组，跨侧同源组交集为 0。另有 355 条特殊队列序列用于敏感性分析。519 条主保留序列已经用于方案比较。[数据卡](data/dataset_card.md)
 
-| 路径 | 内容 |
-| --- | --- |
-| [data/](data/) | 数据卡、冻结划分和公开清单。大文件按版本从团队交接包获取。 |
-| [preprocessing/](preprocessing/) · [bioinformatics/](bioinformatics/) | B 质控和同源组划分，C 的 PF00741 与 7R1C 坐标检查。 |
-| [features/](features/) · [models/](models/) · [configs/](configs/) | 窗口构建、居中特征、分层谱聚类和冻结配置。 |
-| [scripts/](scripts/) · [experiments/](experiments/) · [tests/](tests/) | 复现入口、版本台账与测试。 |
-| [src/experiments/MLP-E/](src/experiments/MLP-E/) | E 的扰动和匹配对照源码、运行说明及主统计依赖。 |
-| [results/](results/) · [support/](support/) | 数据审计、旧 HDBSCAN 对照、E 的紧凑证据表和复跑核验。 |
-| [reports/](reports/) | M1–M4 的报告与结果索引，以及 [最终 PDF、PPT 和讲稿](reports/final/)。 |
+## 2. 仓库目录结构
 
-Git 目录保留旧复跑入口和收据引用使用的相对路径。课程包把代码和依赖放入顶层 `src/`，报告、PPT 和成员表在 ZIP 顶层。答辩 PDF 和 PPT 与 `bcfbb07` 的归档字节一致。[课程包版本与材料入口](support/course_delivery.md)
+```text
+MLP/
+├── data/                    # 数据卡、冻结划分清单 (split_manifest.csv) 与敏感性清单
+├── preprocessing/           # 序列质控、MMseqs2 同源分组与发现/保留划分代码
+├── bioinformatics/          # PF00741 扫描和 PDB 7R1C 坐标映射
+├── features/                # 10 aa 滑动窗口构建与核心居中 ESM-2 特征处理
+├── models/                  # 分层谱聚类拟合与近邻加权迁移
+├── src/experiments/MLP-E/   # 残基扰动、无放回匹配对照与统计检验代码及测试
+├── configs/                 # 冻结实验配置文件（参数与随机种子）
+├── scripts/                 # 实验运行、模型导出、对比消融与绘图脚本
+├── results/                 # 数据审计、旧 HDBSCAN 混杂基线及结构映射汇总结果
+├── reports/                 # M1–M4 阶段报告、HMM/MAFFT 保守性图表与 final/ 答辩材料
+├── support/                 # 复现校验脚本 (verify_package.py)、证据表与课程交付索引
+└── tests/                   # 数据、坐标与模型流程自动化测试
+```
 
-## 复现 RQ1 分层谱聚类
+## 3. 环境配置与命令行复现
 
-用 Python 3.14.3。从团队交接取 `MLP_D_for_A_20261201_v3.zip`，核对下方哈希并解压到仓库之外的 `D_v3`。以下命令从本仓库根目录运行，示例使用 PowerShell。将输出设为新目录。
+同源划分种子为 `42`（`homology-8b9005e2d9-s42`），分层谱聚类冻结参数种子为 `42`，8 次同源组重拟合种子为 `9101–9108`。扰动匹配对照固定 2,000 次抽样与种子 `42`。[锁定配置](configs/m3_spectral_comparison.json)
+
+### 3.1 复现 RQ1 分层谱聚类与三方案对比（Python 3.14）
+
+将 D v3 交接包解压到示例路径 `../D_v3`，在仓库根目录运行。
 
 ```powershell
 python -m pip install -r requirements-m3-spectral.txt biopython==1.88 matplotlib==3.10.8
-python support/verify_package.py --package-root ../D_v3 --source . --replay ../D_MAIN_REPLAY
+python support/verify_package.py --package-root "../D_v3" --source . --replay ../D_MAIN_REPLAY
 ```
 
-脚本校验 D 包的 2,104 个文件，用本检出的配对入口重跑主比较，检查统计和交叉表，并生成主图。若要核对 D v3 原包本身，可在解压目录运行其中的 `python support/verify_package.py --replay D_MAIN_REPLAY`。D 的冻结模型参数种子为 42，八次同源组重拟合使用 9101–9108。数据划分版本为 `homology-8b9005e2d9-s42`，种子 42。[锁定参数](configs/m3_spectral_comparison.json) · [8/10/12/15 aa 和特殊队列](reports/M3/spectral_sensitivity.md)
+### 3.2 复现 RQ3 残基扰动四项主检验（Python 3.13）
 
-## 复现 RQ3 四项主检验
-
-另建 Python 3.13.9 环境。从团队取得 `MLP_E_技术修订交接_20261130.zip`，核对哈希并解压到示例路径 `../E_revision`。用于统计的分数和同源组文件在其中的 `inputs/`。主检验固定使用 2,000 次抽样和种子 42，分层数与种子的敏感性组合随结果表保存。
+在单独的 Python 环境中安装依赖，将 E 修订包解压到示例路径 `../E_revision`。
 
 ```powershell
 python -m pip install -r src/experiments/MLP-E/requirements-replay.txt
 python src/experiments/MLP-E/tests/run_tests.py
-python src/experiments/MLP-E/scripts/replay_revision.py --inputs ../E_revision/inputs --output ../E_REPLAY
+python src/experiments/MLP-E/scripts/replay_revision.py --inputs "../E_revision/inputs" --output ../E_REPLAY
 ```
 
-核对生成的 `formal_baseline.csv` 与 [归档主检验表](support/E/formal_baseline.csv) 的四行计数、效应和 q 值。最终报告还引用 E 的 12 月 1 日全队列 mask 对照。该轮的源码、环境锁及 `mask_vs_alanine.csv` 仍需从 A 的替换支撑材料前归档核对后纳入仓库。[E 方法与证据入口](support/E/README.md)
-
-## 数据与完整性
-
-数据基线为 `gvpa-recognition-c7f6f005d717`。代表集来自 NCBI RefSeq 及课程所用上游数据，2,078 条候选中 2,076 条通过质控。MMseqs2 用于同源组划分，原始输入与大体积评分随课程包和团队交接流转。[数据卡](data/dataset_card.md) · [B 交接 #24](https://github.com/Lithium9767/MLP/issues/24) · [C 坐标交接](reports/M3/c_rq2_20261130/version_index.md)
-
-| 文件 | SHA-256 |
-| --- | --- |
-| [split_manifest.csv](data/splits/gvpa_v1/split_manifest.csv) | `0a6bd3b44d284a407e1cc9d5be758f0f9439c28395deb6d62d2c787f95341e9c` |
-| MLP_D_for_A_20261201_v3.zip | `91445e5f25c7d7f36f8da86d564f52535784d55812c704b0b8c4c578b3dbab8b` |
-| MLP_E_技术修订交接_20261130.zip | `90710c658a6c9bcd98935e1aaf4d349276644df5116760f6fa897ea150d73c48` |
-| [report.pptx](reports/final/report.pptx) | `d0f5bf40234deedf7b09ad662b1715626da6ba1bc5f4f6795bb2267d810d40f0` |
+### 3.3 运行仓库自动化测试
 
 ```powershell
-Get-FileHash data/splits/gvpa_v1/split_manifest.csv,reports/final/report.pptx -Algorithm SHA256
+python -m pytest tests
 ```
+
+## 4. 团队成员与分工
+
+本组 5 名成员分工协作、交叉复核，负责数据工程、生物信息与结构、表示学习与聚类、扰动检验，以及项目统筹与报告。文件哈希与课程提交包说明见交付索引。[成员贡献](members.md) · [课程交付索引](support/course_delivery.md)
