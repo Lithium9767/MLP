@@ -1,0 +1,55 @@
+{
+  "experiment_id": "M3-D-SPECTRAL-ABLATION-003",
+  "run_commit": "af1558fb77f0a85f3460f65b402c1d544d266808",
+  "status": "supplementary_comparison_complete",
+  "clean_run_start": true,
+  "configuration_sha256": {
+    "m3_spectral_alpha1.json": "024e83ab59c407adda9a5858b498fda2024ff723d9dfa89d6aa522100e75eca8",
+    "m3_spectral_k12.json": "5cc2c48c65d2b611a4054a77037f7a7c63f0fa7cd779bb7ffd3fb1a643e9c26e",
+    "m3_spectral_validation_freeze.json": "1652263211742a6a2bda67310549d1d1fe56003dc5cc8899cd800f3fb7368251",
+    "m3_spectral_comparison.json": "eb2c206fa58363a78b2d9add49e9dca44bc8a5875a45ab3009de5017b720effa"
+  },
+  "frozen_metadata_sha256": "62893e31a2dbc245f29c0e9af0a282dcb5099d0e95b96db1a9cead2ac933004e",
+  "frozen_split_sha256": "0a6bd3b44d284a407e1cc9d5be758f0f9439c28395deb6d62d2c787f95341e9c",
+  "figure_matplotlib_version": "3.10.8",
+  "outputs_sha256": {
+    "summary.json": "20a9c28ececf209ca3eed8b96b916a483f90de7b3e457dba5eb42b80fa2df86f",
+    "paired_refits.csv": "88334e094ff613c4867e7d07994f75601112a9a357e9511bc1ffc0522a9d773c",
+    "composition_order.csv": "b0ebe89a8ced2693d4a25be97607e1eff06a52955fef54cb087112b2b2510b2b",
+    "validation_strata.csv": "ac81d82d125490c01a10e08a207431f8c5d92b64ede2d2382f60a63943e3e144",
+    "refit_failures.json": "dd0e12135c0a8b86bf8f7932a725a5fcec85e0a8e6847112e1256dafa8f8ef3c",
+    "representation_comparison.png": "5ef0cafadf7ae28a148e2aef035d7163ae5d3482783ef3fa707addfa2c497d92"
+  },
+  "additional_local_outputs_sha256": {
+    "fit_diagnostics.json": "bdce37cc8211173b8ac679799352544023a8555d6a0880915b244f17cf7fa717",
+    "full_labels.npz": "56265f202697e00ee8425dc948588b87d761c5302f8df2bd907e451696addc0c",
+    "validation_labels_9101.npz": "f2b70b8bc89363da8f158688a1e59d6bf372f3dbc4a2311c1e1888cae9cf3f14",
+    "validation_labels_9102.npz": "3abf8a489a2ec4e1aaaf3c26fb3ba044685debba776554dbbc81a0787604bf4d",
+    "validation_labels_9103.npz": "1a2b311915c33357ea7394151147ac1251f2919b44125a3a7d55d9053a37d159",
+    "validation_labels_9104.npz": "d716c1326e6dbe9ecae0138c21c9edaf84637ff574a935b9b24f2eeb0b02f3ba",
+    "validation_labels_9105.npz": "89f3897b9bef1f459b9c6bd7108961fb1edb826d8388c82182626b2e28bde79a",
+    "validation_labels_9106.npz": "2f61dbc6950fffae07b19df1b736f2a2a036930112e8591d2f406bb0fa6d9430",
+    "validation_labels_9107.npz": "2465fdac563035837cb56daf65d2827e069c0d39591d10956a745d16307b2e82",
+    "validation_labels_9108.npz": "31e94aeb1b627a9b846195f12ba2b5f2e8849cfdb5a62af625662f9c84727d39"
+  },
+  "previous_attempts": [
+    {
+      "suffix": "001",
+      "commit": "ec38bc9773dde2ae6188d3ce4b0e49ba1288774a",
+      "seed": 9104,
+      "failure": "A root branch had fewer windows than needed for the configured PCA. The original runner stopped before writing summary files."
+    },
+    {
+      "suffix": "002",
+      "commit": "8baa28df2cf319082e36e11f194dce086b44aea1",
+      "seed": 9107,
+      "failure": "A root branch had zero within-branch feature variance. The second runner stopped before writing summary files."
+    }
+  ],
+  "verification": [
+    "ARI and group-balanced MAE independently recalculated from saved labels",
+    "Centered training and validation label hashes reproduced",
+    "154 tests passed, 78 subtests passed, 1 existing PyHMMER skip",
+    "M2 release validator passed"
+  ]
+}

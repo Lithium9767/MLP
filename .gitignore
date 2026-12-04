@@ -29,3 +29,12 @@ Thumbs.db
 # Local pilot inputs and generated reports contain source records; review before sharing.
 data/pilot/
 results/pilot_pfam/
+
+# Local course delivery materials and reproduction outputs.
+work/
+replay/
+D_MAIN_REPLAY*/
+G24-GV01-03.zip
+support/local/
+data/private/
+src/experiments/MLP-E/.tmp/

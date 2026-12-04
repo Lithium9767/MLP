@@ -1,0 +1,13 @@
+split,archived_label,region,7r1c_author_span,n_reference_positions,n_hmm_core_positions,n_audited_windows,n_observations_in_band,n_mafft_same_in_band,n_mafft_different_in_band,discovery_primary_mafft_outside_core_positions,discovery_primary_mafft_outside_core_mean_weighted_occupancy,discovery_primary_mafft_outside_core_mean_weighted_conservation,mapped_published_experiment_ids,structure_reference_ids,e_result_status
+discovery,0,α2 rear,53–62,10,0,1405,10927,10927,0,53;54;55;56;57;58;59;60;61;62,0.9937272727272728,0.8001328147054554,,H23-structure,formal_results_not_supplied
+validation,0,α2 rear,53–62,10,0,632,4940,,,53;54;55;56;57;58;59;60;61;62,0.9937272727272728,0.8001328147054554,,H23-structure,formal_results_not_supplied
+discovery,1,α2 front,48–57,10,2,1380,9701,9701,0,50;51;52;53;54;55;56;57,0.9963636363636363,0.8704829251979707,,H23-structure,formal_results_not_supplied
+validation,1,α2 front,48–57,10,2,654,4618,,,50;51;52;53;54;55;56;57,0.9963636363636363,0.8704829251979707,,H23-structure,formal_results_not_supplied
+discovery,2,α1–β1 transition,18–27,10,10,1872,14928,14928,0,,,,K17-D18A;K17-D24A;K17-G20A;S11-R15A;V20-D24A,H23-structure,formal_results_not_supplied
+validation,2,α1–β1 transition,18–27,10,10,839,6630,,,,,,K17-D18A;K17-D24A;K17-G20A;S11-R15A;V20-D24A,H23-structure,formal_results_not_supplied
+discovery,3,α1 core,12–20,9,9,1770,11743,11743,0,,,,K17-E11A;S11-R15A,H23-structure,formal_results_not_supplied
+validation,3,α1 core,12–20,9,9,772,5082,,,,,,K17-E11A;S11-R15A,H23-structure,formal_results_not_supplied
+discovery,4,β2 exit,41–50,10,9,2377,17851,17851,0,50,1.0,0.9531694617116161,K17-E40A;K17-E40R,H23-structure,formal_results_not_supplied
+validation,4,β2 exit,40–49,10,10,1012,7628,,,,,,K17-E40A;K17-E40R,H23-structure,formal_results_not_supplied
+discovery,5,β1 to turn,29–38,10,10,3371,21731,21731,0,,,,K17-I34A;S11-E35A,H23-structure,formal_results_not_supplied
+validation,5,β1 to turn,29–38,10,10,1367,9045,,,,,,K17-I34A;S11-E35A,H23-structure,formal_results_not_supplied

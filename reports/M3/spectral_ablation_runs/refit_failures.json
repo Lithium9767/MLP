@@ -1,0 +1,18 @@
+{
+  "9101": {},
+  "9102": {},
+  "9103": {},
+  "9104": {
+    "composition": "Root cluster 0 has 15 training windows; requires 20"
+  },
+  "9105": {
+    "composition": "Root cluster 0 has 19 training windows; requires 20"
+  },
+  "9106": {},
+  "9107": {
+    "composition": "child1 (25 windows): training features must have nonzero variance"
+  },
+  "9108": {
+    "composition": "Root cluster 0 has 17 training windows; requires 20"
+  }
+}

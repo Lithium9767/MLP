@@ -1,197 +1,67 @@
-# GvpA 潜在功能区域识别与关键位点证据整合
+# GvpA 候选结构区域识别与多源证据复核
 
-## 2026-09-29 最终验收决定（当前有效）
+天津大学机器学习综合实践 · G24 · GV01-03
 
-负责人 A 已在会话亲自确认：“我确认M2验收了”。助手按其明确指令转录此决定，未代签或新增虚假 Review。验收基线为 `567b941e9c80eda5901b094fee1baf72a7e6a730`，确认记录见 [Issue #15](https://github.com/Lithium9767/MLP/issues/15#issuecomment-5889226612)，该任务已关闭。
+天然 GvpA 序列缺少可区分功能的可靠标签。本项目以局部窗口的分组、7R1C 结构定位和匹配对照下的模型扰动为三项研究任务。M2 的冻结数据已由 A 验收，最终答辩材料采用 2026 年 12 月 1 日的回顾性冻结口径。[M2 验收 #15](https://github.com/Lithium9767/MLP/issues/15) · [成员与分工](members.md) · [课程交付安排](docs/plans/2026-11-29-final-presentation-plan.md)
 
-**M2 已验收，M3 可以推进。** PR #17 已从 Draft 转为待审，PR #7 计划可继续审查；尚未合并 M3 代码或执行 M3 正式实验。旧 dirty 来源、E001 未知运行 SHA 和复现摘要差异等限制继续保留。下方“等待 A/未验收”的文字属于确认前记录，由本节覆盖。
+## 主要结果
 
-五人机器学习课程项目，公共仓库为 [Lithium9767/MLP](https://github.com/Lithium9767/MLP)。当前主线不再给天然 GvpA 强行构造功能正负标签，而是利用蛋白语言模型分析无标签序列中的局部模式，再用进化、实验突变和结构证据验证候选区域。
-
-> M1 事实核查：官方数据库中 **PF00741** 是 Gas vesicle protein family；课程材料中的 PF01132 对应 EF-P OB domain。PF00741 只能证明家族身份，不能同时充当监督标签和独立验证证据。
-
-## 当前问题定义
-
-### 输入
-
-- `gv.zip` / NCBI RefSeq 来源的天然 GvpA 候选序列；
-- recognition JSON 中有 2078 条按完全一致序列合并后的代表序列；
-- accession、organism、description、source file 等元数据。
-
-2078 是候选集规模，不等于质量控制后的最终分析规模。`partial`、非标准残基、GvpA/GvpJ 类型冲突和来源缺失均需保留标记并做敏感性分析，不能未经审计直接删掉后仍称为“clean 2078”。
-
-### 标签可行性结论
-
-历史数据库调查未发现可用的天然序列功能差异标签。当前可追溯的 M2 [PF00741 扫描摘要](results/bioinformatics/pf00741_scan_summary.json)记录：2076 条通过序列 QC 的输入全部 accepted（PF00741.24，GA 阈值）。这不是对全部 2078 条候选的功能分类；C 的干净重跑及原始交接已通过助手技术核验，见 [核验报告](reports/M2/a_acceptance_precheck.md)；最终由 A 本人验收。
-
-因此当前数据没有可用于天然序列功能分类的可靠 `y`：
-
-```text
-取消主线：sequence -> fabricated function label -> classifier
-采用主线：sequence/window -> representation -> candidate region -> independent evidence
-```
-
-实验突变记录只用于候选区域冻结后的外部核对，不进入训练、聚类或候选筛选。任何 `Vac+`/`Vac-` 条目必须先完成亲本序列、位点编号、宿主、实验条件和来源表格的逐条映射。
-
-## 研究目标
-
-1. 建立可追溯、带质量标记的天然 GvpA 数据集。
-2. 用 ESM-2 残基表示和滑动窗口寻找或复核局部序列模式。
-3. 在同源分组的独立验证集上检验候选区域是否稳定。
-4. 综合 PF00741 HMM/MSA 保守性、实验突变、已发表结构和残基扰动结果形成证据表。
-5. 只报告“潜在功能区域/候选关键位点”，不声称完成湿实验功能证明。
-
-## 研究问题
-
-- **RQ1：区域稳定性。** 蛋白语言模型的局部表示是否能在同源分组的验证集上稳定定位候选区域，而不是只反映序列长度、物种或 C 端延伸？
-- **RQ2：多源一致性。** 候选区域是否得到 HMM/MSA 保守性、已审计实验突变和 PDB 结构证据的共同支持？
-- **RQ3：关键残基。** 哪些同源位点在残基扰动、保守性、突变和结构证据中持续获得高支持，且显著优于随机区域基线？
-
-## 技术路线
-
-```text
-2078 条天然 GvpA 候选
-          |
-          v
-元数据审计、完全重复核对、partial/冲突/异常残基标记
-          |
-          v
-同源聚类 -> discovery / validation 分组
-          |
-          +----------------------+
-          |                      |
-          v                      v
-ESM-2 残基表示              PF00741 HMM/MSA
-30 aa 窗口、step 5           同源坐标与保守性
-          |
-          v
-PCA/高维空间 HDBSCAN
-UMAP 仅用于可视化
-          |
-          v
-候选区域冻结并映射到 HMM 列
-          |
-          +------------+-------------+
-          |            |             |
-          v            v             v
-残基遮挡/扰动       实验突变        PDB 7R1C
-attention 补充      事后核对        结构映射
-          |            |             |
-          +------------+-------------+
-                       |
-                       v
-            区域/残基多证据表与限制
-```
-
-### 1. 数据构建
-
-- 上游数据已按完全一致序列合并；CD-HIT/MMseqs2 的主要用途是建立同源簇，不是再次声称得到 2078 条“去重后”数据。
-- `partial` 和类型冲突先标记，主分析与敏感性分析分别报告。
-- 非标准残基的排除必须保留 `exclusion_reason`。
-- 数据划分按同源簇完成。无监督研究也需要 discovery/validation 隔离，避免在同一批样本上发现并验证候选区域。
-
-### 2. 蛋白语言模型表示
-
-当前开发结果采用 `facebook/esm2_t12_35M_UR50D`：每个残基为 **480 维**表示。若更换模型，必须按实际模型记录维度、层、池化方法和版本，不能统一写成 1024 维。
-
-- 全长 mean pooling 用于检查整体异质性和混杂因素；
-- 30 aa 窗口、步长 5 用于局部区域分析；
-- 聚类在原始表示或 PCA 等保留较多信息的空间中进行；
-- UMAP 只用于展示，不把二维图形本身当成功能证据。
-
-### 3. 候选区域与坐标
-
-窗口结果必须映射到同源坐标后比较。当前可用主坐标系是 PF00741 HMM match states；MAFFT 可作为敏感性分析。参考本科论文《基于生物大模型的气囊蛋白元件识别研究》已在同一类2078条GvpA数据上提出 **25–55** 和 **16–46**，因此本项目将二者登记为**预先冻结的假设**并进行独立验证，不能再次描述为本项目原创发现。方法与复用边界见 [论文审计](reports/M1/thesis_method_audit.md)。
-
-### 4. 多源验证
-
-- **保守性：** 在 PF00741 HMM/MSA 列上计算覆盖、熵和保守性，并报告 partial、类型冲突等敏感性。
-- **突变：** 只使用能够映射到精确亲本序列和实验表型的记录，且在候选冻结后进行事后核对。
-- **结构：** 优先使用已发表的 PDB 7R1C；ESMFold 仅作可选补充。当前开发记录显示 ESMFold API 调用失败，不能写成已完成证据。
-- **模型证据：** attention 只称为 sequence-dependency evidence。关键位点至少增加遮挡、掩码或删除扰动，并与随机区域比较。
-
-## Pfam 试扫描工具
-
-仓库已实现分层选样、本地 InterProScan 包装、XML 解析和标签统计：
-
-```bash
-python -m unittest discover -s tests -p test_pilot_pfam.py -v
-python scripts/pilot_pfam.py --help
-```
-
-入口为 `scripts/pilot_pfam.py`，规则见 `configs/pilot_pfam_rules.json`，操作说明见 [PILOT_PFAM.md](bioinformatics/PILOT_PFAM.md)。60 条试样的历史 `scan_not_run` 状态不代表 M2 全量扫描未运行；全量扫描及坐标结果已随 PR #13 进入 main，原始交接及干净重跑已在 PR #19 中补齐；技术核验不等于 A 的最终验收。
-
-## 五人分工
-
-| 成员 | 主角色 | 下一阶段职责 | 互审对象 |
-| --- | --- | --- | --- |
-| A | 项目与证据统筹 | 冻结问题定义、发现/验证边界、实验矩阵、PR与报告 | 结论是否回答RQ |
-| B | 数据工程 | 元数据审计、质量标记、同源聚类和发现/验证划分 | 与C互审序列和坐标 |
-| C | 生物信息 | PF00741扫描、HMM/MSA、保守性、突变与7R1C映射 | D/E的生物学解释 |
-| D | 表示学习 | ESM-2全长/窗口表示、聚类、稳健性和混杂检查 | 与E互审残基接口 |
-| E | 残基证据与可视化 | 遮挡/扰动、attention补充、证据一致性、随机基线和图表 | D的模型结果 |
-
-姓名与 GitHub 账号映射待成员确认。
-
-## M1—M5 里程碑
-
-| 阶段 | 核心交付 | 验收条件 |
+| 研究问题 | 冻结结果 | 证据入口 |
 | --- | --- | --- |
-| M1 | 问题重定义、数据库标签不可用证据、RQ与验证设计 | 教师确认无监督区域路线或给出替代要求 |
-| M2 | 数据卡、质量标记、同源簇、发现/验证划分、真实PF00741/HMM结果 | 输入、版本、哈希和排除原因可追溯 |
-| M3 | ESM-2全长/窗口表示、聚类与参数稳健性 | 验证集复现，排除长度/物种等简单混杂 |
-| M4 | 保守性、扰动、突变和7R1C多证据整合 | 候选冻结后验证，包含随机基线和敏感性 |
-| M5 | 报告、PPT、结果冻结和非作者复现 | 所有数字绑定配置、数据版本和Git提交 |
+| RQ1 区域分组与定位 | 10 aa 分层六簇在 5,276 个已评估保留窗口上的重拟合 ARI 中位数为 0.800，定位 MAE 为 2.477 个残基。全局六簇为 0.723 / 2.489，全局十二簇为 0.754 / 2.869。 | [配对比较](reports/M3/spectral_hierarchy_runs/paired/summary.json) · [重拟合与参数](reports/M3/spectral_handoff.md) |
+| RQ2 结构与保守性 | 六簇可定位为候选结构区。β1 至转折的 29–38 位，两种比对的平均保守性均为 0.870。α2 后段使用核心外 MAFFT 补充。 | [六区域结果](reports/M3/c_rq2_evidence_final_20261130.md) · [版本索引](reports/M3/c_rq2_20261130/version_index.md) |
+| RQ3 模型扰动 | α1 核心在发现与保留队列的效应分别为 −0.04867 与 −0.04382，窗口变体均为 6/6。α1–β1 交界两个队列均为 2/6，证据弱。 | [四项主检验](support/E/formal_baseline.csv) · [区域证据](support/E/E_region_evidence.csv) · [最终报告 §4](reports/final/report_source.md) |
 
-## 仓库结构
+发现集主队列 1,202 条，保留集主队列 519 条，跨两侧同源组交集为零。保留主队列已参与模型对照，另有 104 条特殊保留序列用于敏感性。新同源组的独立确认继续跟踪。六区指具有不同参考位置的候选结构区域，模型位移指标适用于冻结的表示模型和匹配对照。[保留队列使用记录 #27](https://github.com/Lithium9767/MLP/issues/27)
 
-```text
-MLP/
-├── configs/          # 固定实验参数
-├── data/             # 数据定义与划分说明；受限原始数据不入Git
-├── preprocessing/   # 审计、清洗、同源聚类与划分
-├── bioinformatics/  # PF00741、HMM/MSA、保守性与结构映射
-├── features/        # ESM-2表示
-├── models/          # 无监督表示与聚类分析
-├── attribution/     # 残基扰动和多证据一致性
-├── experiments/     # 可复现实验入口与台账
-├── results/         # 小型、可追溯结果和图表
-├── reports/         # M1—M5报告与会议记录
-└── tests/           # 数据、坐标和流程测试
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| [data/](data/) | 数据卡、冻结划分和公开清单。大文件按版本从团队交接包获取。 |
+| [preprocessing/](preprocessing/) · [bioinformatics/](bioinformatics/) | B 质控和同源组划分，C 的 PF00741 与 7R1C 坐标检查。 |
+| [features/](features/) · [models/](models/) · [configs/](configs/) | 窗口构建、居中特征、分层谱聚类和冻结配置。 |
+| [scripts/](scripts/) · [experiments/](experiments/) · [tests/](tests/) | 复现入口、版本台账与测试。 |
+| [src/experiments/MLP-E/](src/experiments/MLP-E/) | E 的扰动和匹配对照源码、运行说明及主统计依赖。 |
+| [results/](results/) · [support/](support/) | 数据审计、旧 HDBSCAN 对照、E 的紧凑证据表和复跑核验。 |
+| [reports/](reports/) | M1–M4 的报告与结果索引，以及 [最终 PDF、PPT 和讲稿](reports/final/)。 |
+
+Git 目录保留旧复跑入口和收据引用使用的相对路径。课程包把代码和依赖放入顶层 `src/`，报告、PPT 和成员表在 ZIP 顶层。答辩 PDF 和 PPT 与 `bcfbb07` 的归档字节一致。[课程包版本与材料入口](support/course_delivery.md)
+
+## 复现 RQ1 分层谱聚类
+
+用 Python 3.14.3。从团队交接取 `MLP_D_for_A_20261201_v3.zip`，核对下方哈希并解压到仓库之外的 `D_v3`。以下命令从本仓库根目录运行，示例使用 PowerShell。将输出设为新目录。
+
+```powershell
+python -m pip install -r requirements-m3-spectral.txt biopython==1.88 matplotlib==3.10.8
+python support/verify_package.py --package-root ../D_v3 --source . --replay ../D_MAIN_REPLAY
 ```
 
-## 实验记录规范
+脚本校验 D 包的 2,104 个文件，用本检出的配对入口重跑主比较，检查统计和交叉表，并生成主图。若要核对 D v3 原包本身，可在解压目录运行其中的 `python support/verify_package.py --replay D_MAIN_REPLAY`。D 的冻结模型参数种子为 42，八次同源组重拟合使用 9101–9108。数据划分版本为 `homology-8b9005e2d9-s42`，种子 42。[锁定参数](configs/m3_spectral_comparison.json) · [8/10/12/15 aa 和特殊队列](reports/M3/spectral_sensitivity.md)
 
-每次正式实验必须记录：数据版本、发现/验证划分版本、配置、随机种子、软件/数据库版本、完整 Git commit、输出哈希和限制。失败实验也进入 `experiments/registry.csv`。图表与统计量由脚本生成，不手工修改最终数字。
+## 复现 RQ3 四项主检验
 
-## 当前状态
+另建 Python 3.13.9 环境。从团队取得 `MLP_E_技术修订交接_20261130.zip`，核对哈希并解压到示例路径 `../E_revision`。用于统计的分数和同源组文件在其中的 `inputs/`。主检验固定使用 2,000 次抽样和种子 42，分层数与种子的敏感性组合随结果表保存。
 
-- 已冻结 2078 条候选、2076 条 QC 可用、1721 条 primary；478 同源簇，discovery 1453、validation 623，实际清单 ID/簇交集均为 0。
-- PR #9/#16/#18/#19 已合并；#19 干净扫描运行 SHA 为 `1b7b249f986713a3b4c8343b898486be822fc16f`，保留旧 dirty 收据。
-- C 的 [Release 交接包](https://github.com/Lithium9767/MLP/releases/download/c-m2-scan-002-handoff/MLP_C_M2_scan_002_handoff.zip)已实际下载，整包及 12 个文件哈希匹配；2076 accepted、80219 坐标残基逐行核对、7R1C 88/65/39 已重算。
-- #19 待审提交的完整测试为 45 passed、2 subtests passed，M2 validator 通过；后续最终提交仍须绑定 SHA 检查。
-- 队列图为 1721/20/305/30/2；旧 E001 运行 SHA 仍未知，其他六图的诊断重绘不是原运行的字节复现。
-- **已取消强制 B/C 独立复核；M2 已由 A 确认验收。M3 可以启动，#17 已转为待审，尚未运行正式实验。** 规则见 [CONTRIBUTING](CONTRIBUTING.md)，证据与关闭条件见 [验收报告](reports/M2/m2_acceptance.md) 和 [Issue #15](https://github.com/Lithium9767/MLP/issues/15)。
-- B 复现包中的两份摘要不是 C 原扫描摘要；实际三份冻结输入哈希一致，不改变原 split。限制见技术核验报告。
+```powershell
+python -m pip install -r src/experiments/MLP-E/requirements-replay.txt
+python src/experiments/MLP-E/tests/run_tests.py
+python src/experiments/MLP-E/scripts/replay_revision.py --inputs ../E_revision/inputs --output ../E_REPLAY
+```
 
-## 主要风险
+核对生成的 `formal_baseline.csv` 与 [归档主检验表](support/E/formal_baseline.csv) 的四行计数、效应和 q 值。最终报告还引用 E 的 12 月 1 日全队列 mask 对照。该轮的源码、环境锁及 `mask_vs_alanine.csv` 仍需从 A 的替换支撑材料前归档核对后纳入仓库。[E 方法与证据入口](support/E/README.md)
 
-1. **循环验证：** 同一批序列或同一Pfam证据不能同时用于发现和独立验证。
-2. **坐标错位：** 原始序列位置、窗口位置、HMM列、文献编号和PDB编号必须显式映射。
-3. **混杂因素：** 聚类可能主要反映长度、C端延伸、物种或partial状态。
-4. **attention误读：** attention不是残基功能的因果归因。
-5. **突变证据异质：** 不同宿主、构建体和实验条件不能简单合并为统一标签。
-6. **结果先于复现：** 已生成图表仍需绑定提交、输入哈希和独立复跑记录。
+## 数据与完整性
 
-## 下一步
+数据基线为 `gvpa-recognition-c7f6f005d717`。代表集来自 NCBI RefSeq 及课程所用上游数据，2,078 条候选中 2,076 条通过质控。MMseqs2 用于同源组划分，原始输入与大体积评分随课程包和团队交接流转。[数据卡](data/dataset_card.md) · [B 交接 #24](https://github.com/Lithium9767/MLP/issues/24) · [C 坐标交接](reports/M3/c_rq2_20261130/version_index.md)
 
-- [ ] A向教师确认“无监督功能区域识别”是否满足课程目标。
-- [x] B冻结候选数据清单、质量字段和输入/输出哈希。
-- [x] B用MMseqs2生成同源簇并冻结discovery/validation划分。
-- [x] C的PF00741扫描与HMM/序列/结构坐标技术成果已随PR #13归档。
-- [x] A 已亲自确认 M2 验收，决定转录至 Issue #15；B/C 独立报告可选。
-- [x] C 交接包固定 Release 地址、实测哈希与全部坐标核对完成；旧 dirty 来源仍保留为历史限制。
-- [ ] A 确认旧 E001 来源未知等限制的处理，不将归档 SHA 冒充运行 SHA。
-- [ ] D在验证集复现全长与窗口表示结果并完成参数敏感性。
-- [ ] E实现至少一种残基遮挡/扰动方法及随机区域基线。
-- [x] M2 收尾与计划 PR 已按负责人授权合并；M3 仅有迁移草稿。B/C 旧分支保留。
+| 文件 | SHA-256 |
+| --- | --- |
+| [split_manifest.csv](data/splits/gvpa_v1/split_manifest.csv) | `0a6bd3b44d284a407e1cc9d5be758f0f9439c28395deb6d62d2c787f95341e9c` |
+| MLP_D_for_A_20261201_v3.zip | `91445e5f25c7d7f36f8da86d564f52535784d55812c704b0b8c4c578b3dbab8b` |
+| MLP_E_技术修订交接_20261130.zip | `90710c658a6c9bcd98935e1aaf4d349276644df5116760f6fa897ea150d73c48` |
+| [report.pptx](reports/final/report.pptx) | `d0f5bf40234deedf7b09ad662b1715626da6ba1bc5f4f6795bb2267d810d40f0` |
+
+```powershell
+Get-FileHash data/splits/gvpa_v1/split_manifest.csv,reports/final/report.pptx -Algorithm SHA256
+```
