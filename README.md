@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | RQ1 区域分组与定位 | 10 aa 分层六簇在 5,276 个已评估保留窗口上的重拟合 ARI 中位数为 0.800，定位 MAE 为 2.477 个残基。全局六簇为 0.723 / 2.489，全局十二簇为 0.754 / 2.869。 | [配对比较](reports/M3/spectral_hierarchy_runs/paired/summary.json) · [重拟合与参数](reports/M3/spectral_handoff.md) |
 | RQ2 结构与保守性 | 六簇可定位为候选结构区。β1 至转折的 29–38 位，两种比对的平均保守性均为 0.870。α2 后段使用核心外 MAFFT 补充。 | [六区域结果](reports/M3/c_rq2_evidence_final_20261130.md) · [版本索引](reports/M3/c_rq2_20261130/version_index.md) |
-| RQ3 模型扰动 | α1 核心在发现与保留队列的效应分别为 −0.04867 与 −0.04382，窗口变体均为 6/6。α1–β1 交界两个队列均为 2/6，证据弱。 | [四项主检验](support/E/formal_baseline.csv) · [区域证据](support/E/E_region_evidence.csv) · [最终报告 §4](reports/final/report_source.md#4-rq3α1-核心呈稳定负向效应过渡区证据较弱) |
+| RQ3 模型扰动 | α1 核心在发现与保留队列的效应分别为 −0.04867 与 −0.04382，窗口变体均为 6/6。α1–β1 交界两个队列均为 2/6，证据弱。 | [四项主检验](support/E/formal_baseline.csv) · [区域证据](support/E/E_region_evidence.csv) · [最终报告 §4](reports/final/report_source.md) |
 
 发现集主队列 1,202 条，保留集主队列 519 条，跨两侧同源组交集为零。保留主队列已参与模型对照，另有 104 条特殊保留序列用于敏感性。新同源组的独立确认继续跟踪。六区指具有不同参考位置的候选结构区域，模型位移指标适用于冻结的表示模型和匹配对照。[保留队列使用记录 #27](https://github.com/Lithium9767/MLP/issues/27)
 
