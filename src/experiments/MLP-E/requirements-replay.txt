@@ -1,0 +1,6 @@
+# Statistical replay recorded with CPython 3.13.9.
+numpy==2.3.5
+pandas==2.3.3
+python-dateutil==4.0.0
+pytz==2026.6
+tzdata==2026.6

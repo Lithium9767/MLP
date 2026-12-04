@@ -1,0 +1,8 @@
+numpy>=2.0
+pandas>=2.0
+
+# 以下仅在 mutate-scan（ESM-2 前向）与 profile（作图）时需要：
+#   GPU 推理建议 CUDA 版 torch
+torch>=2.4
+transformers>=4.40
+matplotlib>=3.8

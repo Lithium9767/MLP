@@ -1,0 +1,29 @@
+{
+  "window_width": 10,
+  "start_step": 5,
+  "candidates": {
+    "3": {"region": "alpha1_core", "ref_start": 12, "ref_end": 20},
+    "2": {"region": "alpha1_beta1_transition", "ref_start": 18, "ref_end": 27}
+  },
+  "control": {
+    "exclude_ref_start": 12,
+    "exclude_ref_end": 27,
+    "note": "两个候选 band 相邻且重叠，对照池排除并集；own-band 口径只作敏感性"
+  },
+  "null": {
+    "n_draws": 2000,
+    "n_strata": 3,
+    "min_pool": 3,
+    "seed": 42
+  },
+  "mutation": {
+    "type": "single_alanine",
+    "skip_if_already_alanine": true
+  },
+  "model": {
+    "id": "facebook/esm2_t12_35M_UR50D",
+    "revision": "6fbf070e65b0b7291e7bbcd451118c216cff79d8",
+    "hidden_size": 480,
+    "layers": 12
+  }
+}
