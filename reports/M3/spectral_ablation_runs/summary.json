@@ -1,0 +1,62 @@
+{
+  "discovery_sequences": 1202,
+  "discovery_windows": 12175,
+  "discovery_groups": 275,
+  "validation_sequences": 519,
+  "validation_windows": 5276,
+  "validation_groups": 118,
+  "refits": 8,
+  "pair_comparisons": 28,
+  "common_pair_comparisons": 6,
+  "failed_refits": {
+    "9104": {
+      "composition": "Root cluster 0 has 15 training windows; requires 20"
+    },
+    "9105": {
+      "composition": "Root cluster 0 has 19 training windows; requires 20"
+    },
+    "9107": {
+      "composition": "child1 (25 windows): training features must have nonzero variance"
+    },
+    "9108": {
+      "composition": "Root cluster 0 has 17 training windows; requires 20"
+    }
+  },
+  "composition_unique_discovery": 1389,
+  "centered_archive_verified": true,
+  "methods": {
+    "composition": {
+      "successful_refits": 4,
+      "median_ari": 0.12747532856991578,
+      "min_ari": -0.005908089349338013,
+      "max_ari": 0.38086639614009493,
+      "common_median_ari": 0.12747532856991578,
+      "midpoint_mae": 12.02428285044859,
+      "pca_components": 19
+    },
+    "esm_mean": {
+      "successful_refits": 8,
+      "median_ari": 0.9382813343838521,
+      "min_ari": 0.7667629957191064,
+      "max_ari": 0.9638114501059686,
+      "common_median_ari": 0.8634604211904263,
+      "midpoint_mae": 4.691576492630099,
+      "pca_components": 20
+    },
+    "esm_centered": {
+      "successful_refits": 8,
+      "median_ari": 0.8002790679838214,
+      "min_ari": 0.6274944063839241,
+      "max_ari": 0.9899243987237653,
+      "common_median_ari": 0.7885193305898992,
+      "midpoint_mae": 2.476897044686241,
+      "pca_components": 20
+    }
+  },
+  "software": {
+    "python": "3.14.3",
+    "numpy": "2.4.2",
+    "scipy": "1.17.1",
+    "scikit_learn": "1.8.0"
+  }
+}

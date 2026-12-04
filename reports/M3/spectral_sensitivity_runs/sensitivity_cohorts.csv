@@ -1,0 +1,5 @@
+cohort,sequences,groups,with_enough_hmm_anchors,with_eligible_windows,eligible_windows,total_windows,groups_with_eligible_windows,midpoint_mae,cluster0_windows,cluster1_windows,cluster2_windows,cluster3_windows,cluster4_windows,cluster5_windows
+primary,519,118,519,519,5276,12902,118,2.476897044686241,632,654,839,772,1012,1367
+sensitivity_partial,13,6,13,13,131,350,6,2.5106060606060607,24,12,23,15,26,31
+sensitivity_partial_and_type_conflict,13,9,13,13,134,290,9,2.549221380471381,13,19,18,22,26,36
+sensitivity_type_conflict,78,41,78,78,776,2100,41,2.4008175248419157,113,83,121,98,153,208
