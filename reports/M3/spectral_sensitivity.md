@@ -32,6 +32,8 @@
 
 使用 D 交付包中的实际目录，运行 `src/scripts/m3_spectral_sensitivity.py`。需要 Python 3.14.3、NumPy 2.4.2、SciPy 1.17.1、scikit-learn 1.8.0 和 Biopython 1.88。104 条序列可用已校验的缓存，重算时使用 `m3_spectral_sensitivity_inputs.py` 和嵌入收据的原 Torch 环境。
 
+解压交付包时，两个入口从包根的 `source_commit.txt` 读取基线提交，并在收据中记录实际脚本的 SHA-256。Git 工作区则读取实际 HEAD。
+
 ```text
 python src/scripts/m3_spectral_sensitivity.py --metadata data/gvpa_v1/metadata.csv --split-manifest data/gvpa_v1/split/split_manifest.csv --coordinates data/m2/hmm_coordinate_map.csv --reference data/m2/7r1c_residue_hmm_map.csv --discovery data/discovery/prepared --discovery-mapping data/discovery/residue_reference_mapping.csv --discovery-embeddings data/discovery/embeddings --validation data/validation/prepared --validation-mapping data/validation/prepared/accepted_reference_mapping.csv --validation-embeddings data/validation/embeddings --sensitivity-embeddings data/sensitivity/embeddings --output D_SENSITIVITY_REPLAY
 ```

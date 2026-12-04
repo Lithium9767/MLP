@@ -1,7 +1,6 @@
 """Prepare source-bound embeddings for the reserved sensitivity cohorts."""
 import argparse
 from pathlib import Path
-import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -10,6 +9,7 @@ from bioinformatics.m2_pf00741 import CANONICAL, csv_rows, sequence_digest
 from features.spectral_windows import load_primary_records
 from scripts.m3_spectral import read_json, sha256_file, write_csv, write_json
 from scripts.m3_spectral_validate import embed_stage
+from scripts.m3_source_provenance import source_provenance
 
 
 FREEZE_PATH = ROOT / 'configs/m3_spectral_validation_freeze.json'
@@ -65,7 +65,7 @@ def main(args):
         row['analysis_cohort'] = cohort_by_id[row['internal_id']]
     write_csv(manifest, rows)
     write_json(args.output / 'receipt.json', {
-        'code_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        **source_provenance(ROOT, __file__),
         'freeze_sha256': sha256_file(FREEZE_PATH), 'manifest_sha256': sha256_file(manifest),
         'counts': SENSITIVITY_COUNTS, **summary,
     })

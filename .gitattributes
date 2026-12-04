@@ -37,3 +37,9 @@ reports/M3/spectral_validation_runs/** -text whitespace=trailing-space,space-bef
 reports/M3/spectral_hierarchy_runs/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
 reports/M3/spectral_ablation_runs/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
 reports/M3/spectral_sensitivity_runs/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+
+# Preserve the frozen split and published evidence bytes.
+data/splits/gvpa_v1/split_manifest.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
+support/E/*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol
+src/experiments/MLP-E/** -text whitespace=trailing-space,space-before-tab,cr-at-eol
+scripts/m3_source_provenance.py text eol=lf

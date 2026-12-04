@@ -3,7 +3,6 @@ import argparse
 from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path, PureWindowsPath
-import subprocess
 import sys
 
 import numpy as np
@@ -21,6 +20,7 @@ from scripts.m3_compare_spectral import (
 )
 from scripts.m3_spectral_alpha1 import checked_csv
 from scripts.m3_spectral_sensitivity_inputs import FREEZE_PATH, SENSITIVITY_COUNTS, heldout_records
+from scripts.m3_source_provenance import source_provenance
 
 
 WIDTHS = (8, 10, 12, 15)
@@ -246,7 +246,7 @@ def main(args):
         spectral.write_csv(args.output / 'widths.csv', sorted(summaries, key=lambda row: row['width']))
         spectral.write_csv(args.output / 'width_pairwise.csv', pairs)
     spectral.write_json(args.output / 'receipt.json', {
-        'code_commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
+        **source_provenance(ROOT, __file__),
         'widths': WIDTHS, 'same_raster_start_comparison': True, 'width10_archive_verified': True,
         'fit_failures': failures, 'sensitivity_manifest_sha256':
         spectral.sha256_file(args.sensitivity_embeddings / 'embedding_manifest.csv'),
